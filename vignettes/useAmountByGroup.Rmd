@@ -99,7 +99,7 @@ print(SA)
 
 ### 1. Summarise a single numeric variable
 
-The simplest use case of the function \code{amountByGroup} is to sum a numeric column by one grouping variable.
+The simplest use case of the function `amountByGroup()` is to sum a numeric column by one grouping variable.
 
 ```{r single numeric}
 
@@ -295,9 +295,6 @@ plot_CE
 
 Notes:
 
-  * Numeric variables → bar plot of summed values
-  * Categorical variables → bar plot of frequencies
-  * When multiple variables are supplied, one plot per variable is generated
   * Numeric variables → bar plot of summed value
   * Categorical variables → bar plot of frequencies
   * When multiple variables are supplied, one plot per variable is generated
@@ -394,9 +391,9 @@ This produces a plot where:
   * Result: one panel per `Area` , as expected
 
 
-### 9. Assigning results to the global environment
+### 9. Assigning results to an environment
 
-For interactive workflows, results can be automatically assigned:
+For interactive workflows, results can be automatically assigned as an object. By default, the object is created in the environment from which the function is called (the global environment when used from the console):
 
 ```{r assign results}
 
@@ -407,9 +404,10 @@ valBy = "Year",
 assign_to_global = TRUE
 )
 
+tbl_WeightKg_by_Year
 ```
 
-This creates an object named *tbl_WeightKg_by_Year*
+This creates an object named *tbl_WeightKg_by_Year*. A different target environment can be supplied through the `envir` argument.
 
 
 ### Design philosophy
@@ -432,6 +430,6 @@ preparation tool.
 
 In those cases, prepare the data first, then call `amountByGroup()`.
 
-*Last review: 09/03/2026*
+*Last review: 27/11/2026*
 
 #END
