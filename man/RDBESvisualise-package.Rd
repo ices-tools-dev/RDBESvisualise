@@ -8,6 +8,14 @@
 \description{
 Provides utility functions to summarise and visualise data from Regional Database and Estimation System (RDBES).
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/ices-tools-dev/RDBESvisualise}
+  \item Report bugs at \url{https://github.com/ices-tools-dev/RDBESvisualise/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Colin Millar \email{colin.millar@ices.dk}
 
