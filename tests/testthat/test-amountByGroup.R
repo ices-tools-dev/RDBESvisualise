@@ -25,8 +25,7 @@ test_that("amountByGroup exists", {
 test_that("amountByGroup correctly summarises numeric variables", {
 
   ## Mock data
-  library(data.table)
-  dt <- data.table(
+  dt <- data.table::data.table(
     Year = c(2022, 2022, 2023, 2023),
     Flag = c("XT", "SY", "XT", "SY"),
     Catch = c(10, 20, 30, 40)
@@ -52,8 +51,7 @@ test_that("amountByGroup correctly summarises numeric variables", {
 # ------------------------------------------------------------------
 test_that("amountByGroup correctly counts categorical variables", {
 
-  library(data.table)
-  dt <- data.table(
+  dt <- data.table::data.table(
     Year = c(2022, 2022, 2023, 2023, 2023),
     Species = c("HKE", "HOM", "HKE", "HOM", "HKE")
   )
@@ -78,8 +76,7 @@ test_that("amountByGroup correctly counts categorical variables", {
 # ------------------------------------------------------------------
 test_that("amountByGroup applies filters correctly", {
 
-  library(data.table)
-  dt <- data.table(
+  dt <- data.table::data.table(
     Year = c(2022, 2022, 2023),
     Flag = c("XT", "SY", "XT"),
     Catch = c(10, 20, 30)
@@ -106,8 +103,7 @@ test_that("amountByGroup applies filters correctly", {
 # ------------------------------------------------------------------
 test_that("amountByGroup handles mixed numeric and categorical variables", {
 
-  library(data.table)
-  dt <- data.table(
+  dt <- data.table::data.table(
     Year = c(2022, 2022, 2023, 2023),
     Flag = c("XT", "SY", "XT", "SY"),
     Catch = c(10, 20, 30, 40),
@@ -135,7 +131,7 @@ test_that("amountByGroup handles mixed numeric and categorical variables", {
 # ------------------------------------------------------------------
 test_that("amountByGroup produces a ggplot for numeric variable", {
 
-  data <- data.table(
+  data <- data.table::data.table(
     Year = rep(2020:2021, each = 3),
     Catch = c(100, 200, 150, 50, 75, 125)
   )
@@ -161,7 +157,7 @@ test_that("amountByGroup produces a ggplot for numeric variable", {
 # ------------------------------------------------------------------
 test_that("amountByGroup produces ggplot for categorical variable", {
 
-  data <- data.table(
+  data <- data.table::data.table(
     CatchCat = c('Lan','Lan','Dis','Lan'),
     Species = c("Hake", "HorseMackerel", "Hake", "Megrim")
   )
@@ -187,34 +183,73 @@ test_that("amountByGroup produces ggplot for categorical variable", {
 #   Verify that 'assign_to_global = TRUE' creates an object in .GlobalEnv
 #   with the correct auto-generated name pattern.
 # ------------------------------------------------------------------
-test_that("amountByGroup assigns output table to global environment when requested", {
+test_that("amountByGroup assigns output table to the supplied environment", {
 
-  library(data.table)
-  dt <- data.table(Year = c(2022, 2023), Catch = c(10, 30))
+  dt <- data.table::data.table(Year = c(2022, 2023), Catch = c(10, 30))
+  env <- new.env()
 
-  invisible(
-    amountByGroup(
-      data = dt,
-      var = "Catch",
-      valBy = "Year",
-      assign_to_global = TRUE,
-      output_type = "table",
-      verbose = FALSE
-    )
+  res <- amountByGroup(
+    data = dt,
+    var = "Catch",
+    valBy = "Year",
+    assign_to_global = TRUE,
+    envir = env,
+    output_type = "table",
+    verbose = FALSE
   )
 
-  expect_true(any(grepl("^tbl_Catch_by_Year$", ls(.GlobalEnv))))
-  rm(list = grep("^tbl_Catch_by_Year$", ls(.GlobalEnv), value = TRUE), envir = .GlobalEnv)
+  expect_true(exists("tbl_Catch_by_Year", envir = env, inherits = FALSE))
+  expect_equal(env$tbl_Catch_by_Year, res)
 })
 
+# ------------------------------------------------------------------
+# PURPOSE:
+#   Verify that, by default, the object is created in the calling
+#   environment (here, the test's own environment).
+# ------------------------------------------------------------------
+test_that("amountByGroup assigns to the calling environment by default", {
+
+  dt <- data.table::data.table(Year = c(2022, 2023), Catch = c(10, 30))
+
+  amountByGroup(
+    data = dt,
+    var = "Catch",
+    valBy = "Year",
+    assign_to_global = TRUE,
+    output_type = "table",
+    verbose = FALSE
+  )
+
+  expect_true(exists("tbl_Catch_by_Year", inherits = FALSE))
+})
+
+# ------------------------------------------------------------------
+# PURPOSE:
+#   Verify that nothing is assigned when 'assign_to_global = FALSE'.
+# ------------------------------------------------------------------
+test_that("amountByGroup does not assign anything by default", {
+
+  dt <- data.table::data.table(Year = c(2022, 2023), Catch = c(10, 30))
+  env <- new.env()
+
+  amountByGroup(
+    data = dt,
+    var = "Catch",
+    valBy = "Year",
+    envir = env,
+    output_type = "table",
+    verbose = FALSE
+  )
+
+  expect_length(ls(env), 0)
+})
 # ------------------------------------------------------------------
 # PURPOSE:
 #   Verify the function does not crash when the dataset contains NA values.
 # ------------------------------------------------------------------
 test_that("amountByGroup gracefully handles missing or NA data", {
 
-  library(data.table)
-  dt <- data.table(
+  dt <- data.table::data.table(
     Year = c(2022, 2022, NA),
     Catch = c(10, NA, 30)
   )
@@ -237,8 +272,7 @@ test_that("amountByGroup gracefully handles missing or NA data", {
 # ------------------------------------------------------------------
 test_that("amountByGroup throws informative errors for invalid inputs", {
 
-  library(data.table)
-  dt <- data.table(Year = 2022, Catch = 10)
+  dt <- data.table::data.table(Year = 2022, Catch = 10)
 
   expect_error(amountByGroup(valBy = "Year"), "must be provided")
   expect_error(amountByGroup(data = dt, var = 123, valBy = "Year"), "must be a character vector")
@@ -251,14 +285,8 @@ test_that("amountByGroup throws informative errors for invalid inputs", {
 # ------------------------------------------------------------------
 test_that("multi-variable numeric plotting applies faceting when valBy has two variables", {
 
-  skip_if_not_installed("ggplot2")
-  skip_if_not_installed("data.table")
-
-  library(data.table)
-  library(ggplot2)
-
   # ---- minimal reproducible data ----
-  dt <- data.table(
+  dt <- data.table::data.table(
     Year = c(2021, 2021, 2022, 2022),
     Quarter = c("Q1", "Q2", "Q1", "Q2"),
     WeightKg = c(100, 200, 150, 250),
@@ -277,7 +305,7 @@ test_that("multi-variable numeric plotting applies faceting when valBy has two v
   )
 
   # Retrieve the last plot produced
-  p <- last_plot()
+  p <- ggplot2::last_plot()
 
   # Basic sanity
   expect_s3_class(p, "ggplot")
@@ -296,9 +324,6 @@ test_that("multi-variable numeric plotting applies faceting when valBy has two v
 
 test_that("single numeric variable with two valBy facets correctly", {
 
-  library(data.table)
-  library(ggplot2)
-
   dt <- data.table(
     Year = c(2021, 2021, 2022, 2022),
     Quarter = c("Q1", "Q2", "Q1", "Q2"),
@@ -315,7 +340,7 @@ test_that("single numeric variable with two valBy facets correctly", {
     )
   )
 
-  p <- last_plot()
+  p <- ggplot2::last_plot()
 
   expect_s3_class(p, "ggplot")
   expect_false(
