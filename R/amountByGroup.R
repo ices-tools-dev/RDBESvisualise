@@ -27,7 +27,11 @@
 #' @param filters Optional named list of filters applied before aggregation.
 #' @param output_type One of \code{"table"} or \code{"plot"}.
 #' @param asPct Logical; if \code{TRUE}, numeric summaries are converted to percentages.
-#' @param assign_to_global Logical; if \code{TRUE}, assigns result to \code{.GlobalEnv}.
+#' @param assign_to_global Logical; if \code{TRUE}, the summary table is also
+#'   assigned as an object named `tbl_<var>_by_<valBy>` in `envir`.
+#' @param envir Environment where the object is assigned when
+#'   `assign_to_global = TRUE`. Defaults to the calling environment, which is
+#'   the global environment when the function is called from the console.
 #' @param verbose Logical; print progress messages.
 #'
 #' @return Invisibly returns a \code{data.table} or a list of tables.
@@ -74,6 +78,7 @@ amountByGroup <- function(
     output_type = c("table", "plot"),
     asPct = FALSE,
     assign_to_global = FALSE,
+    envir = parent.frame(),
     verbose = TRUE
 ) {
 
@@ -128,14 +133,14 @@ amountByGroup <- function(
     return(invisible(data.table::as.data.table(NULL)))
   }
   # function for assigning to global environment (name uses exact var/valBy strings)
-  assign_summary_global <- function(tbl, var_vec, valBy_vec) {
+  assign_summary <- function(tbl, var_vec, valBy_vec) {
     obj_name <- paste0(
       "tbl_", paste(var_vec, collapse = "_"),
       "_by_", paste(valBy_vec, collapse = "_")
     )
-    assign(obj_name, tbl, envir = .GlobalEnv)
+    assign(obj_name, tbl, envir = envir)
     if (verbose)
-      message("Assigned table to global environment as: ", obj_name)
+      message("Assigned table as: ", obj_name)
     invisible(obj_name)
   }
 
@@ -156,7 +161,7 @@ amountByGroup <- function(
 
       if (output_type == "table") {
         if (assign_to_global)
-          assign_summary_global(summary_dt, var, valBy)
+          assign_summary(summary_dt, var, valBy)
         if (verbose) message("Returning numeric summary table.")
         return(invisible(summary_dt[]))
       }
@@ -198,7 +203,7 @@ amountByGroup <- function(
 
       if (output_type == "table") {
         if (assign_to_global)
-          assign_summary_global(cnt_dt, var, valBy)
+          assign_summary(cnt_dt, var, valBy)
         if (verbose)
           message("Returning frequency table for categorical variable.")
         return(invisible(cnt_dt[]))
@@ -277,7 +282,7 @@ amountByGroup <- function(
 
     if (output_type == "table") {
       if (assign_to_global)
-        assign_summary_global(summary_dt, var, valBy)
+        assign_summary(summary_dt, var, valBy)
       return(invisible(summary_dt))
     }
 

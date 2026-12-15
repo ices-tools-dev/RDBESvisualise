@@ -12,6 +12,7 @@ amountByGroup(
   output_type = c("table", "plot"),
   asPct = FALSE,
   assign_to_global = FALSE,
+  envir = parent.frame(),
   verbose = TRUE
 )
 }
@@ -28,7 +29,12 @@ amountByGroup(
 
 \item{asPct}{Logical; if \code{TRUE}, numeric summaries are converted to percentages.}
 
-\item{assign_to_global}{Logical; if \code{TRUE}, assigns result to \code{.GlobalEnv}.}
+\item{assign_to_global}{Logical; if \code{TRUE}, the summary table is also
+assigned as an object named \verb{tbl_<var>_by_<valBy>} in \code{envir}.}
+
+\item{envir}{Environment where the object is assigned when
+\code{assign_to_global = TRUE}. Defaults to the calling environment, which is
+the global environment when the function is called from the console.}
 
 \item{verbose}{Logical; print progress messages.}
 }
